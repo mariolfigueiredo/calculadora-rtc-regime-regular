@@ -31,9 +31,10 @@ Todos os caminhos começam com `http://localhost:8080/api/calculadora`. A lista 
 | cClassTrib possíveis para o NCM de um ou vários produtos ([detalhes](docs/classificacao-por-ncm.md)) | `GET /ncm/classificacoes`, `POST /ncm/classificacoes` |
 | Fundamentações legais | `GET /dados-abertos/fundamentacoes-legais` |
 | NCM e NBS | `GET /dados-abertos/ncm`, `GET /dados-abertos/nbs` |
+| Impostos e preço para empresa Regular ou do Simples Nacional | `POST /precos` (tela em `http://localhost:8080/api/precos.html`) |
 | Alíquotas de referência (União, UF e município) | `GET /dados-abertos/aliquota-uniao`, `/aliquota-uf`, `/aliquota-municipio` |
 
-Exemplos de utilização da API estão em [docs/exemplos.md](docs/exemplos.md).
+Exemplos de utilização da API estão em [docs/exemplos.md](docs/exemplos.md). O cálculo de preços está descrito em [docs/precos.md](docs/precos.md).
 
 ---
 

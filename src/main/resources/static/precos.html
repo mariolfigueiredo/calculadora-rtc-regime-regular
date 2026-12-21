@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impostos e preços</title>
+<style>
+  :root { color-scheme: light; --tinta: #1d2a26; --suave: #5c6b65; --linha: #d5ddd9; --fundo: #f3f6f4; --acao: #12624a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--tinta); background: var(--fundo); }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.75rem; margin: 0 0 24px; }
+  h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+  .colunas { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: start; }
+  fieldset { border: 0; margin: 0 0 20px; padding: 0; }
+  legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+  .opcoes { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; align-items: end; }
+  .campos label { display: block; font-size: .9rem; }
+  .largo { grid-column: 1 / -1; }
+  input:not([type=radio]), select { width: 100%; margin-top: 4px; padding: 9px 10px; font: inherit; color: inherit; background: #fff; border: 1px solid #94a39d; border-radius: 6px; }
+  :focus-visible { outline: 3px solid #7fc0a9; outline-offset: 1px; }
+  button { padding: 11px 24px; font: inherit; font-weight: 600; color: #fff; background: var(--acao); border: 0; border-radius: 6px; cursor: pointer; }
+  button:disabled { opacity: .6; }
+  #resultado { background: #fff; border: 1px solid var(--linha); border-radius: 8px; padding: 24px; }
+  .preco { font-size: 2.4rem; font-weight: 700; line-height: 1.2; margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 0; border-bottom: 1px solid var(--linha); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-size: .85rem; font-weight: 500; color: var(--suave); }
+  .forma { display: block; font-size: .82rem; color: var(--suave); }
+  ul { margin: 0; padding-left: 20px; }
+  .erro { color: #9b1c1c; margin: 0; }
+  .dica { color: var(--suave); margin: 0; }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) { .colunas { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Impostos e preços</h1>
+  <div class="colunas">
+    <form id="formulario">
+      <fieldset>
+        <legend>Tipo da empresa</legend>
+        <div class="opcoes">
+          <label><input type="radio" name="tipoEmpresa" value="REGULAR" checked> Regular</label>
+          <label><input type="radio" name="tipoEmpresa" value="SIMPLES_NACIONAL"> Simples Nacional</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Como chegar ao preço</legend>
+        <div class="opcoes">
+          <label><input type="radio" name="formacaoPreco" value="CUSTO_E_MARGEM" checked> Custo e margem</label>
+          <label><input type="radio" name="formacaoPreco" value="PRECO_DEFINIDO"> Preço já definido</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Venda</legend>
+        <div class="campos">
+          <label data-se="PRECO_DEFINIDO">Preço (R$)<input name="preco" inputmode="decimal" required></label>
+          <label data-se="PRECO_DEFINIDO REGULAR">O preço já inclui CBS e IBS?
+            <select name="precoIncluiCbsIbs"><option value="true">Sim, é o total pago</option><option value="false">Não, serão somados</option></select></label>
+          <label><span id="rotuloCusto">Custo (R$)</span><input name="custo" inputmode="decimal"></label>
+          <label data-se="CUSTO_E_MARGEM">Margem (%)<input name="margem" inputmode="decimal" required></label>
+          <label data-se="CUSTO_E_MARGEM">Margem calculada sobre
+            <select name="tipoMargem"><option value="SOBRE_PRECO">o preço de venda</option><option value="SOBRE_CUSTO">o custo</option></select></label>
+          <label>Data da venda<input name="data" type="date" min="2027-01-01" max="2028-12-31" required></label>
+        </div>
+      </fieldset>
+      <fieldset data-se="REGULAR">
+        <legend>Impostos da empresa Regular</legend>
+        <div class="campos">
+          <label>ICMS da venda (%)<input name="aliquotaIcms" inputmode="decimal"></label>
+          <label>ISS do serviço (%)<input name="aliquotaIss" inputmode="decimal"></label>
+          <label>CBS (%)<input name="aliquotaCbs" inputmode="decimal" placeholder="10,4 em 2027"></label>
+        </div>
+      </fieldset>
+      <fieldset data-se="SIMPLES_NACIONAL">
+        <legend>Dados do Simples Nacional</legend>
+        <div class="campos">
+          <label class="largo">Atividade
+            <select name="atividade">
+              <option value="01">Revenda ou venda de mercadorias</option>
+              <option value="02">Venda de outros bens, sem ICMS</option>
+              <option value="03">Indústria incentivada na Zona Franca de Manaus</option>
+              <option value="04">Indústria incentivada na Zona Franca de Manaus, sem ICMS</option>
+              <option value="05">Transporte intermunicipal ou interestadual</option>
+              <option value="06">Comunicação</option>
+              <option value="07">Serviços do Anexo III</option>
+              <option value="08">Serviços contábeis com ISS fixo</option>
+              <option value="09">Serviços sujeitos ao fator R (Anexo III ou V)</option>
+              <option value="10">Transporte municipal de passageiros</option>
+              <option value="11">Locação de bens móveis e serviços sem ISS</option>
+              <option value="12">Construção civil, Anexo III</option>
+              <option value="13">Construção civil, Anexo IV</option>
+              <option value="14">Serviços do Anexo IV</option>
+            </select></label>
+          <label>Receita dos últimos 12 meses (R$)<input name="receitaBruta12Meses" inputmode="decimal" required></label>
+          <label data-se="ATIVIDADE_09 SIMPLES_NACIONAL">Folha dos últimos 12 meses (R$)<input name="folha12Meses" inputmode="decimal" required></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Classificação (opcional)</legend>
+        <div class="campos">
+          <label>NCM do produto<input name="ncm" inputmode="numeric" pattern="\d{8}" title="8 dígitos"></label>
+          <label>NBS do serviço<input name="nbs" inputmode="numeric" pattern="\d{9}" title="9 dígitos"></label>
+          <label>cClassTrib<input name="cClassTrib" inputmode="numeric" pattern="\d{6}" title="6 dígitos" placeholder="000001"></label>
+        </div>
+      </fieldset>
+      <button>Calcular</button>
+    </form>
+    <section id="resultado" aria-live="polite"><p class="dica">Preencha a venda e calcule para ver o preço e cada imposto.</p></section>
+  </div>
+</main>
+<script>
+const formulario = document.getElementById('formulario');
+const resultado = document.getElementById('resultado');
+const campo = nome => formulario.elements[nome];
+const reais = valor => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const porcento = valor => valor.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) + '%';
+const formas = { POR_FORA: 'somado ao preço', POR_DENTRO: 'dentro do preço, alíquota informada', DENTRO_DO_DAS: 'dentro do DAS' };
+
+campo('data').value = (hoje => hoje < '2027-01-01' ? '2027-01-01' : hoje)(new Date().toLocaleDateString('sv-SE'));
+
+function atualizar() {
+  const ativos = [campo('tipoEmpresa').value, campo('formacaoPreco').value, 'ATIVIDADE_' + campo('atividade').value];
+  for (const bloco of formulario.querySelectorAll('[data-se]')) {
+    bloco.hidden = !bloco.dataset.se.split(' ').every(condicao => ativos.includes(condicao));
+  }
+  for (const entrada of formulario.querySelectorAll('input, select')) {
+    entrada.disabled = entrada.closest('[hidden]') !== null;
+  }
+  const porMargem = ativos.includes('CUSTO_E_MARGEM');
+  campo('custo').required = porMargem;
+  document.getElementById('rotuloCusto').textContent = porMargem ? 'Custo (R$)' : 'Custo (R$), para ver o lucro';
+}
+
+// Aceita 1.234,56, 1234,56 e 1234.56. Devolve texto: o servidor lê o decimal sem perda.
+function numero(nome) {
+  const texto = campo(nome).disabled ? '' : campo(nome).value.replace(/[\sR$%]/g, '');
+  if (!texto) return undefined;
+  const milhar = texto.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(texto);
+  const normal = milhar ? texto.replace(/\./g, '').replace(',', '.') : texto;
+  if (!/^\d+(\.\d+)?$/.test(normal)) throw new Error('Confira o número "' + campo(nome).value + '".');
+  return normal;
+}
+const texto = nome => campo(nome).disabled ? undefined : campo(nome).value.trim() || undefined;
+
+function entrada() {
+  const regular = campo('tipoEmpresa').value === 'REGULAR';
+  return {
+    tipoEmpresa: campo('tipoEmpresa').value, formacaoPreco: campo('formacaoPreco').value, data: texto('data'),
+    custo: numero('custo'), margem: numero('margem'), tipoMargem: texto('tipoMargem'), preco: numero('preco'),
+    precoIncluiCbsIbs: texto('precoIncluiCbsIbs') && texto('precoIncluiCbsIbs') === 'true',
+    cClassTrib: texto('cClassTrib'), ncm: texto('ncm'), nbs: texto('nbs'),
+    regular: regular ? { aliquotaIcms: numero('aliquotaIcms'), aliquotaIss: numero('aliquotaIss'), aliquotaCbs: numero('aliquotaCbs') } : undefined,
+    simples: regular ? undefined : { receitaBruta12Meses: numero('receitaBruta12Meses'), atividade: texto('atividade'), folha12Meses: numero('folha12Meses') }
+  };
+}
+
+function elemento(nome, conteudo, classe) {
+  const novo = document.createElement(nome);
+  if (classe) novo.className = classe;
+  novo.append(...[].concat(conteudo));
+  return novo;
+}
+const lista = itens => elemento('ul', itens.map(item => elemento('li', item)));
+const linha = (...celulas) => elemento('tr', celulas.map(celula => elemento('td', celula)));
+
+function mostrar(r) {
+  const partes = [elemento('div', 'Preço final para o cliente'), elemento('p', reais(r.precoFinal), 'preco')];
+  const resumo = [];
+  if (r.tipoEmpresa === 'REGULAR') resumo.push(linha('Preço sem CBS e IBS', reais(r.precoSemTributosPorFora)));
+  if (r.custo !== undefined) resumo.push(linha('Custo', reais(r.custo)));
+  resumo.push(linha('Impostos calculados', reais(r.totalTributos)));
+  if (r.lucro !== undefined) resumo.push(linha(r.tipoEmpresa === 'REGULAR' ? 'Lucro, antes de IRPJ e CSLL' : 'Lucro',
+    reais(r.lucro) + ' (' + porcento(r.margemSobrePreco) + ' do preço)'));
+  partes.push(elemento('table', elemento('tbody', resumo)));
+  partes.push(elemento('h2', r.simples
+    ? `Impostos no DAS: ${porcento(r.simples.aliquotaEfetivaDas)} (Anexo ${r.simples.anexo}, faixa ${r.simples.faixa})` : 'Impostos'));
+  const cabecalho = elemento('thead', elemento('tr', ['Imposto', 'Alíquota', 'Valor'].map(t => elemento('th', t))));
+  partes.push(elemento('table', [cabecalho, elemento('tbody', r.tributos.map(t =>
+    linha([t.nome, elemento('span', formas[t.forma], 'forma')], porcento(t.aliquota), reais(t.valor))))]));
+  if (r.avisos.length) partes.push(elemento('h2', 'Atenção'), lista(r.avisos));
+  partes.push(elemento('h2', 'O que não está neste cálculo'), lista(r.foraDoCalculo));
+  resultado.replaceChildren(...partes);
+}
+
+formulario.addEventListener('change', atualizar);
+formulario.addEventListener('submit', async evento => {
+  evento.preventDefault();
+  const botao = formulario.querySelector('button');
+  botao.disabled = true;
+  try {
+    const resposta = await fetch('calculadora/precos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entrada()) });
+    const corpo = await resposta.json();
+    if (!resposta.ok) throw new Error(corpo.detail || 'Não foi possível calcular.');
+    mostrar(corpo);
+  } catch (erro) {
+    resultado.replaceChildren(elemento('p', erro instanceof TypeError ? 'A calculadora não está respondendo.' : erro.message, 'erro'));
+  } finally {
+    botao.disabled = false;
+  }
+});
+atualizar();
+</script>
+</body>
+</html>
