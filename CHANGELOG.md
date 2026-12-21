@@ -11,6 +11,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - `POST calculadora/precos` e a tela `precos.html`: impostos e preço para empresa do regime regular ou
   do Simples Nacional, a partir do custo e da margem ou de um preço já definido (ver `docs/precos.md`)
+- Propriedade `app.cors.allowed-origins` (`APP_CORS_ALLOWED_ORIGINS`): libera `POST calculadora/precos`
+  para telas publicadas em outro endereço. Sem valor, nada muda
 
 ## [1.7.3] - 2026-11-26
 

@@ -9,6 +9,25 @@
 
 O endereço da `api-simples-nacional` muda pela propriedade `precos.simples-nacional.url` (padrão `http://localhost:8082/api`).
 
+## Como chamar de outro endereço
+
+Por padrão, o navegador só deixa chamar o cálculo a partir da própria aplicação. Para uma tela publicada em outro endereço, como o Dashboard Gerenciador, informe a origem dela (protocolo, domínio e porta, sem caminho). Separe várias por vírgula e não use `*`.
+
+Linux/macOS:
+
+```bash
+APP_CORS_ALLOWED_ORIGINS=https://painel.empresa.com.br ./mvnw spring-boot:run -Dspring-boot.run.profiles=offline
+```
+
+Windows (cmd):
+
+```bat
+set "APP_CORS_ALLOWED_ORIGINS=https://painel.empresa.com.br"
+mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=offline"
+```
+
+A liberação vale só para `POST /api/calculadora/precos`. Uma página aberta direto do disco (`file://`) não tem origem válida: sirva-a por HTTP.
+
 ## Exemplos
 
 Empresa regular, a partir do custo e da margem:

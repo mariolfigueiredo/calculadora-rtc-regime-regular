@@ -108,6 +108,12 @@ springdoc:
   cache:
     disabled: true
 
+app:
+  cors:
+    # Endereços de outras telas que podem chamar POST calculadora/precos, separados por vírgula.
+    # Vazio: nenhum. NUNCA usar "*".
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:}
+
 cache:
   specs:
     - name: AliquotaAdRemProdutoRepository.buscarAliquotaAdRem

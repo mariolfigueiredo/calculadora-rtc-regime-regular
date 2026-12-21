@@ -14,6 +14,11 @@
             "name": "application.db.filename",
             "type": "java.lang.String",
             "description": "nome do arquivo do banco de dados"
+        },
+        {
+            "name": "app.cors.allowed-origins",
+            "type": "java.util.List<java.lang.String>",
+            "description": "Origens que podem chamar o cálculo de preço a partir do navegador"
         }
     ]
 }
