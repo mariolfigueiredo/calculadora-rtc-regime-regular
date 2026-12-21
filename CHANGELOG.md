@@ -5,6 +5,13 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Mantenha um Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+### Adicionado
+
+- `POST calculadora/precos` e a tela `precos.html`: impostos e preço para empresa do regime regular ou
+  do Simples Nacional, a partir do custo e da margem ou de um preço já definido (ver `docs/precos.md`)
+
 ## [1.7.3] - 2026-11-26
 
 ### Modificado
