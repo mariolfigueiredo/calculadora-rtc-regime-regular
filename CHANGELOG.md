@@ -5,6 +5,13 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Mantenha um Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+### Adicionado
+
+- `GET` e `POST calculadora/ncm/classificacoes`: cClassTrib da CBS e do IBS possíveis para o NCM de um
+  ou vários produtos, a partir dos anexos já presentes na base (ver `docs/classificacao-por-ncm.md`)
+
 ## [1.7.3] - 2026-11-26
 
 ### Modificado

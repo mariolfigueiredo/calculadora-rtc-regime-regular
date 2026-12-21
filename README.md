@@ -28,6 +28,7 @@ Todos os caminhos começam com `http://localhost:8080/api/calculadora`. A lista 
 | Geração do XML a partir do resultado do cálculo | `POST /xml/generate?tipo=nfe` |
 | Validação de XML (grupo ou nota) contra o XSD | `POST /xml/validate?tipo=nfe&subtipo=grupo` |
 | CST e classificações tributárias (cClassTrib) | `GET /dados-abertos/situacoes-tributarias/cbs-ibs`, `GET /dados-abertos/classificacoes-tributarias/...` |
+| cClassTrib possíveis para o NCM de um ou vários produtos ([detalhes](docs/classificacao-por-ncm.md)) | `GET /ncm/classificacoes`, `POST /ncm/classificacoes` |
 | Fundamentações legais | `GET /dados-abertos/fundamentacoes-legais` |
 | NCM e NBS | `GET /dados-abertos/ncm`, `GET /dados-abertos/nbs` |
 | Alíquotas de referência (União, UF e município) | `GET /dados-abertos/aliquota-uniao`, `/aliquota-uf`, `/aliquota-municipio` |
