@@ -41,6 +41,13 @@
   <h1>Impostos e preços</h1>
   <div class="colunas">
     <form id="formulario">
+      <fieldset id="acesso" hidden>
+        <legend>Acesso</legend>
+        <div class="campos">
+          <label class="largo">Chave de acesso<input name="chave" type="password" autocomplete="off" required></label>
+          <p class="dica largo">Use a chave que você recebeu. Ela fica guardada só até você fechar esta aba.</p>
+        </div>
+      </fieldset>
       <fieldset>
         <legend>Tipo da empresa</legend>
         <div class="opcoes">
@@ -187,13 +194,32 @@ function mostrar(r) {
   resultado.replaceChildren(...partes);
 }
 
+const acesso = document.getElementById('acesso');
+campo('chave').value = sessionStorage.getItem('chave') || '';
+
+// Chama a API com a chave e, se ela faltar ou não valer, mostra o campo para informá-la.
+async function chamar(caminho, opcoes = {}) {
+  const chave = campo('chave').value.trim();
+  if (/[^\x21-\x7e]/.test(chave)) throw new Error('A chave de acesso tem caracteres inválidos.');
+  const resposta = await fetch(caminho, { ...opcoes, headers: { ...opcoes.headers, ...(chave && { 'X-API-Key': chave }) } });
+  if (resposta.status === 401) {
+    sessionStorage.removeItem('chave');
+    acesso.hidden = false;
+    atualizar();
+    campo('chave').focus();
+    throw new Error(chave ? 'Chave de acesso inválida ou revogada.' : 'Informe sua chave de acesso.');
+  }
+  if (chave) sessionStorage.setItem('chave', chave);
+  return resposta;
+}
+
 formulario.addEventListener('change', atualizar);
 formulario.addEventListener('submit', async evento => {
   evento.preventDefault();
   const botao = formulario.querySelector('button');
   botao.disabled = true;
   try {
-    const resposta = await fetch('calculadora/precos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entrada()) });
+    const resposta = await chamar('calculadora/precos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entrada()) });
     const corpo = await resposta.json();
     if (!resposta.ok) throw new Error(corpo.detail || 'Não foi possível calcular.');
     mostrar(corpo);
@@ -204,6 +230,7 @@ formulario.addEventListener('submit', async evento => {
   }
 });
 atualizar();
+chamar('calculadora/dados-abertos/versao').catch(() => {}); // Descobre se é preciso pedir a chave.
 </script>
 </body>
 </html>

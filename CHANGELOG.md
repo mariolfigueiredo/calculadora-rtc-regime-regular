@@ -11,6 +11,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - `POST calculadora/precos` e a tela `precos.html`: impostos e preço para empresa do regime regular ou
   do Simples Nacional, a partir do custo e da margem ou de um preço já definido (ver `docs/precos.md`)
+- Controle de acesso por chave, criada e revogada pelo comando `chave` (ver `docs/acesso.md`).
+  **O que muda para quem integra**: toda chamada precisa do cabeçalho `X-API-Key`; sem ele, HTTP 401.
+  `ACESSO_EXIGIR_CHAVE=false` mantém o comportamento anterior, para uso no próprio computador
 
 ## [1.7.3] - 2026-11-26
 

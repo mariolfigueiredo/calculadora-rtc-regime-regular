@@ -35,6 +35,8 @@ Todos os caminhos começam com `http://localhost:8080/api/calculadora`. A lista 
 
 Exemplos de utilização da API estão em [docs/exemplos.md](docs/exemplos.md). O cálculo de preços está descrito em [docs/precos.md](docs/precos.md).
 
+**As chamadas exigem chave de acesso.** Veja em [docs/acesso.md](docs/acesso.md) como criar a sua e o que conferir antes de publicar.
+
 ---
 
 ## Requisitos

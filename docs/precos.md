@@ -7,6 +7,8 @@
 1. Suba esta aplicação (porta 8080), como descrito no [README](../README.md).
 2. Para o Simples Nacional, suba também a `api-simples-nacional` (porta 8082), do projeto `calculadora-rtc-simples-nacional`. Sem ela, só o regime regular funciona; o Simples responde HTTP 502.
 
+As duas aplicações exigem chave de acesso: veja em [acesso.md](acesso.md) como criar as chaves e ligar uma à outra.
+
 O endereço da `api-simples-nacional` muda pela propriedade `precos.simples-nacional.url` (padrão `http://localhost:8082/api`).
 
 ## Exemplos
@@ -14,7 +16,7 @@ O endereço da `api-simples-nacional` muda pela propriedade `precos.simples-naci
 Empresa regular, a partir do custo e da margem:
 
 ```bash
-curl -X POST http://localhost:8080/api/calculadora/precos -H 'Content-Type: application/json' -d '{
+curl -X POST http://localhost:8080/api/calculadora/precos -H 'Content-Type: application/json' -H 'X-API-Key: rtc_...' -d '{
   "tipoEmpresa": "REGULAR", "formacaoPreco": "CUSTO_E_MARGEM", "data": "2027-03-10",
   "custo": 100, "margem": 20, "regular": { "aliquotaIcms": 18 } }'
 ```
@@ -22,7 +24,7 @@ curl -X POST http://localhost:8080/api/calculadora/precos -H 'Content-Type: appl
 Simples Nacional, a partir de um preço já definido:
 
 ```bash
-curl -X POST http://localhost:8080/api/calculadora/precos -H 'Content-Type: application/json' -d '{
+curl -X POST http://localhost:8080/api/calculadora/precos -H 'Content-Type: application/json' -H 'X-API-Key: rtc_...' -d '{
   "tipoEmpresa": "SIMPLES_NACIONAL", "formacaoPreco": "PRECO_DEFINIDO", "data": "2027-03-10",
   "preco": 200, "custo": 100, "simples": { "receitaBruta12Meses": 500000, "atividade": "01" } }'
 ```

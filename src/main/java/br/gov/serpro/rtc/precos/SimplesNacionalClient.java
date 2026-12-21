@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -40,11 +41,16 @@ public class SimplesNacionalClient {
 
     public SimplesNacionalClient(
             @Value("${precos.simples-nacional.url:http://localhost:8082/api}") String url,
-            @Value("${precos.simples-nacional.timeout:10s}") Duration timeout) {
+            @Value("${precos.simples-nacional.timeout:10s}") Duration timeout,
+            @Value("${precos.simples-nacional.chave:}") String chave) {
         SimpleClientHttpRequestFactory fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(timeout);
         fabrica.setReadTimeout(timeout);
-        this.restClient = RestClient.builder().baseUrl(url).requestFactory(fabrica).build();
+        RestClient.Builder construtor = RestClient.builder().baseUrl(url).requestFactory(fabrica);
+        if (!chave.isBlank()) {
+            construtor.defaultHeader("X-API-Key", chave);
+        }
+        this.restClient = construtor.build();
     }
 
     /** CBS e IBS a destacar no documento fiscal. */
@@ -90,6 +96,10 @@ public class SimplesNacionalClient {
         } catch (ResourceAccessException e) {
             log.warn("api-simples-nacional inacessível: {}", e.getMessage());
             throw indisponivel("não está respondendo");
+        } catch (HttpClientErrorException.Unauthorized e) {
+            log.warn("api-simples-nacional recusou a chave de acesso (precos.simples-nacional.chave)");
+            throw new PrecoException(HttpStatus.BAD_GATEWAY, "A calculadora do Simples Nacional recusou a chave de "
+                    + "acesso desta aplicação. Confira a configuração PRECOS_SIMPLES_NACIONAL_CHAVE.");
         } catch (RestClientResponseException e) {
             log.warn("api-simples-nacional recusou o cálculo [{}]: {}", e.getStatusCode(), e.getResponseBodyAsString());
             throw indisponivel("recusou o cálculo (HTTP " + e.getStatusCode().value() + ")");
