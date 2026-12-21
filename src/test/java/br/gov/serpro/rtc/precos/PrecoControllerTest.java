@@ -41,6 +41,7 @@ class PrecoControllerTest {
     private static volatile String respostaSimples;
     private static volatile int statusSimples;
     private static volatile String pedidoSimples;
+    private static volatile String chaveRecebida;
 
     @Autowired
     private MockMvc mockMvc;
@@ -50,6 +51,7 @@ class PrecoControllerTest {
         simples = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         simples.createContext("/", troca -> {
             pedidoSimples = new String(troca.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            chaveRecebida = troca.getRequestHeaders().getFirst("X-API-Key");
             byte[] corpo = respostaSimples.getBytes(StandardCharsets.UTF_8);
             troca.getResponseHeaders().add("Content-Type", "application/json");
             troca.sendResponseHeaders(statusSimples, corpo.length);
@@ -58,6 +60,7 @@ class PrecoControllerTest {
         });
         simples.start();
         registro.add("precos.simples-nacional.url", () -> "http://localhost:" + simples.getAddress().getPort());
+        registro.add("precos.simples-nacional.chave", () -> "rtc_teste");
     }
 
     @AfterAll
@@ -228,6 +231,15 @@ class PrecoControllerTest {
         statusSimples = 500;
         calcularSimples().andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.detail", containsString("api-simples-nacional")));
+    }
+
+    @Test
+    void enviaAChaveDeAcessoAoSimplesEAvisaSeForRecusada() throws Exception {
+        calcularSimples().andExpect(status().isOk());
+        org.assertj.core.api.Assertions.assertThat(chaveRecebida).isEqualTo("rtc_teste");
+        statusSimples = 401;
+        calcularSimples().andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.detail", containsString("PRECOS_SIMPLES_NACIONAL_CHAVE")));
     }
 
     private ResultActions calcularSimples() throws Exception {

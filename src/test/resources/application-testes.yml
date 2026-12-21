@@ -7,6 +7,10 @@ application:
   memoriacalculo:
     enabled: true
     
+# O controle de acesso tem teste próprio (ControleAcessoTest).
+acesso:
+  exigir-chave: false
+
 spring:
   application:
     name: api-regime-geral

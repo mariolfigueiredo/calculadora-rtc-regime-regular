@@ -1,5 +1,7 @@
 ## Exemplos
 
+Todas as chamadas exigem a chave de acesso: acrescente `-H 'X-API-Key: rtc_...'` a cada `curl`.
+
 ### Cálculo com observabilidade
 
 A operação abaixo tem quatro itens: arroz da cesta básica (redução de 100%), cerveja com Imposto Seletivo (a base de CBS/IBS é derivada da base do IS + IS), serviço de educação (redução de 60%) e um item com erro proposital (NCM não vinculada à cClassTrib).
